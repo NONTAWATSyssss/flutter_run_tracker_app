@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "dart",
+            "request": "launch",
+            "name": "Flutter Web (Chrome, 7777)",
+            "program": "lib/main.dart",
+            "deviceId": "chrome",
+            "toolArgs": ["--web-port=7777"]
+        }
+    ]
+}
