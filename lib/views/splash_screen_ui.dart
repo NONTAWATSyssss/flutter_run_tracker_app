@@ -1,12 +1,14 @@
 import 'dart:async';
 
-import '../run_style.dart';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_run_tracker_app/views/show_all_run_ui.dart';
+
+import '../run_style.dart';
+import '../services/run_supabase_service.dart';
+import 'show_all_run_ui.dart';
 
 class SplashScreenUi extends StatefulWidget {
-  const SplashScreenUi({super.key});
+  const SplashScreenUi({super.key, this.service});
+  final RunService? service;
 
   @override
   State<SplashScreenUi> createState() => _SplashScreenUiState();
@@ -23,7 +25,7 @@ class _SplashScreenUiState extends State<SplashScreenUi> {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => const ShowAllRunUi(),
+          builder: (_) => ShowAllRunUi(service: widget.service),
         ),
       );
     });

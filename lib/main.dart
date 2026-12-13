@@ -1,13 +1,26 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'run_style.dart';
+import 'services/run_supabase_service.dart';
 import 'views/splash_screen_ui.dart';
 
-void main() => runApp(const FlutterRunTrackerApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_KEY');
+  RunService? service;
+  if (url.isNotEmpty && key.isNotEmpty) {
+    final supabase = await Supabase.initialize(url: url, publishableKey: key);
+    service = RunSupabaseService(supabase.client);
+  }
+  runApp(FlutterRunTrackerApp(service: service));
+}
 
 class FlutterRunTrackerApp extends StatelessWidget {
-  const FlutterRunTrackerApp({super.key});
+  const FlutterRunTrackerApp({super.key, this.service});
+  final RunService? service;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +45,7 @@ class FlutterRunTrackerApp extends StatelessWidget {
           toolbarHeight: 64,
         ),
       ),
-      home: const SplashScreenUi(),
+      home: SplashScreenUi(service: service),
     );
   }
 }

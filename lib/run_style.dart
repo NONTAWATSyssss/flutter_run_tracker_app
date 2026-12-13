@@ -90,3 +90,21 @@ class RunWordmark extends StatelessWidget {
     );
   }
 }
+
+class RunPhoto extends StatelessWidget {
+  const RunPhoto(this.url, {super.key});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Image.asset('assets/images/logo.png', fit: BoxFit.contain);
+    if (url.isEmpty) return fallback;
+    if (url.startsWith('data:')) {
+      return Image.memory(UriData.parse(url).contentAsBytes(),
+          fit: BoxFit.cover, errorBuilder: (_, error, stack) => fallback);
+    }
+    return Image.network(url,
+        fit: BoxFit.cover, errorBuilder: (_, error, stack) => fallback);
+  }
+}

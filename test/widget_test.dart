@@ -25,7 +25,7 @@ void main() {
     expect(find.text('Created by Ninnin SAU TEAM'), findsOneWidget);
   });
 
-  testWidgets('opens the run list after 3 seconds and can return to splash', (
+  testWidgets('replaces splash with the run list after 3 seconds', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -33,15 +33,51 @@ void main() {
     );
 
     await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.byType(ShowAllRunUi), findsOneWidget);
     expect(find.byType(SplashScreenUi), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pump(const Duration(milliseconds: 400));
+    expect(Navigator.of(tester.element(find.byType(ShowAllRunUi))).canPop(),
+        isFalse);
+  });
 
-    expect(find.byType(SplashScreenUi), findsOneWidget);
-    expect(find.byType(ShowAllRunUi), findsNothing);
+  testWidgets('validates, resets, saves, edits and deletes a run',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: ShowAllRunUi()));
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      final target = find.text(label);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('เพิ่มการวิ่ง');
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.first, 'Park');
+    await tap('ยกเลิก');
+    expect(find.text('Park'), findsNothing);
+    await tester.enterText(fields.first, 'Park');
+    await tester.enterText(fields.at(1), 'Friends');
+    await tester.enterText(fields.last, '5.5');
+    await tap('บันทึก');
+    expect(find.text('กรอกจำนวนเต็มบวก เช่น 5'), findsOneWidget);
+    await tester.enterText(fields.last, '5');
+    await tap('บันทึก');
+    expect(find.text('5 กม.  •  Friends'), findsOneWidget);
+    await tap('Park');
+    expect(find.text('Friends'), findsOneWidget);
+    await tester.enterText(fields.first, 'Stadium');
+    await tap('บันทึกแก้ไข');
+    expect(find.text('Park'), findsNothing);
+    await tap('Stadium');
+    await tap('ลบข้อมูล');
+    await tap('ยกเลิก');
+    expect(find.text('Stadium'), findsOneWidget);
+    await tap('ลบข้อมูล');
+    await tap('ยืนยันการลบ');
+    expect(find.text('Stadium'), findsNothing);
+    expect(find.byType(ShowAllRunUi), findsOneWidget);
   });
 }
